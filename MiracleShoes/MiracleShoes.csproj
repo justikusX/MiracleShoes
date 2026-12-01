@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MiracleShoes</RootNamespace>
+    <AssemblyName>MiracleShoes</AssemblyName>
+    <Product>Чудо Обувь</Product>
+    <!-- Иконка приложения (exe и панель задач) — из ресурсов задания -->
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Драйвер PostgreSQL для .NET. Visual Studio скачает его сама при первой сборке. -->
+    <PackageReference Include="Npgsql" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\**" />
+    <None Remove="Images\**" />
+
+    <!-- Логотип, иконка и картинка-заглушка встраиваются в программу -->
+    <Resource Include="Resources\logo.png" />
+    <Resource Include="Resources\icon.ico" />
+    <Resource Include="Resources\picture.png" />
+
+    <!-- Фото товаров копируются в папку Images рядом с exe.
+         В базе хранится только имя файла (products.image_file). -->
+    <Content Include="Images\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

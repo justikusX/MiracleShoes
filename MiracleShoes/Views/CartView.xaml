@@ -1,0 +1,92 @@
+<UserControl x:Class="MiracleShoes.Views.CartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="Оформление заказа" Style="{StaticResource PageTitle}"/>
+
+        <!-- Клиент и дата -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource AdditionalBrush}" CornerRadius="8"
+                Padding="12,10" Margin="0,0,0,10">
+            <WrapPanel>
+                <StackPanel Width="340" Margin="0,0,16,0">
+                    <TextBlock Text="Клиент" Style="{StaticResource FieldLabel}"/>
+                    <!-- Менеджер / администратор выбирает клиента -->
+                    <ComboBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}"
+                              DisplayMemberPath="FullName"
+                              Visibility="{Binding IsStaff, Converter={StaticResource BoolToVisibility}}"/>
+                    <!-- Авторизованный пользователь оформляет заказ на себя -->
+                    <TextBlock Text="{Binding CurrentUserName}" FontWeight="Bold" FontSize="16" Margin="0,6,0,0"
+                               Visibility="{Binding IsStaff, Converter={StaticResource InverseBoolToVisibility}}"/>
+                </StackPanel>
+                <StackPanel Width="180">
+                    <TextBlock Text="Дата заказа" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker SelectedDate="{Binding OrderDate}" IsEnabled="{Binding IsStaff}"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- Итог и оформление -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource AdditionalBrush}" CornerRadius="8"
+                Padding="12,10" Margin="0,10,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Очистить" Command="{Binding ClearCommand}" Style="{StaticResource LightButton}"
+                            Margin="0,0,10,0"/>
+                    <Button Content="Оформить заказ" Command="{Binding PlaceOrderCommand}"
+                            Style="{StaticResource AccentButton}" MinWidth="180"/>
+                </StackPanel>
+                <TextBlock Text="{Binding TotalText}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Пустой заказ -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,24,0,0"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="В заказе пока нет товаров." Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="Откройте каталог, выберите модель и нажмите «В заказ» — затем укажите размер и количество."
+                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+            <Button Content="Перейти в каталог" Command="{Binding GoToCatalogCommand}"
+                    Style="{StaticResource AccentButton}" HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <!-- Позиции заказа -->
+        <DataGrid ItemsSource="{Binding Lines}" Style="{StaticResource GridStyle}"
+                  Visibility="{Binding IsEmpty, Converter={StaticResource InverseBoolToVisibility}}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Товар" Binding="{Binding ProductName, Mode=OneWay}" Width="*"
+                                    ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="Производство" Binding="{Binding Manufacturer, Mode=OneWay}" Width="150"/>
+                <DataGridTextColumn Header="Размер" Binding="{Binding SizeText, Mode=OneWay}" Width="80"/>
+                <DataGridTextColumn Header="Цена за ед." Binding="{Binding UnitPriceText, Mode=OneWay}" Width="120"/>
+                <DataGridTemplateColumn Header="Количество" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="−" Style="{StaticResource SquareButton}" ToolTip="Уменьшить"
+                                        Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                                <TextBlock Text="{Binding Quantity}" MinWidth="36" TextAlignment="Center"
+                                           VerticalAlignment="Center" FontWeight="Bold"/>
+                                <Button Content="+" Style="{StaticResource SquareButton}" ToolTip="Увеличить"
+                                        Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Сумма" Binding="{Binding SumText, Mode=OneWay}" Width="130"/>
+                <DataGridTemplateColumn Width="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Удалить" Style="{StaticResource LightButton}" Padding="10,2" MinHeight="28"
+                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
